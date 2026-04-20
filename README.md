@@ -162,3 +162,57 @@ rm -rf web/dist new-api-patched
 - https://github.com/QuantumNous/new-api/issues/4362
 
 如果 upstream 后续修复，这个本地补丁就可以废弃。
+
+## 2026-04-20 更新
+
+本仓库在 2026-04-20 重新基于本地 fresh build 做了一次完整验证。
+
+本次实际完成的内容：
+
+- 重新构建了 `QuantumNous/new-api` 的真实 `web/dist`
+- 重新编译并启动了补丁后的 `new-api-patched`
+- 清理了仅用于本地验证的临时改动，只保留 `/v1/responses` 的补丁
+- 重新对 `http://127.0.0.1:3001/v1/responses` 做了流式验证
+
+验证条件：
+
+- 请求方式：`POST /v1/responses`
+- 模型：`gpt-5.4`
+- `stream: true`
+
+验证结果：
+
+- 收到了最终事件 `event: response.completed`
+- 最终 `response.output` 长度为 `1`
+- 最终 `response.output` 不再是空数组 `[]`
+- `response.output` 中包含完整 assistant message
+
+实际观测到的最终结果片段：
+
+```json
+{
+  "type": "response.completed",
+  "response": {
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "status": "completed",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Hello! How can I help?",
+            "annotations": []
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+结论：
+
+- 在去掉本地辅助改动后，补丁依然生效
+- `response.completed.response.output` 已被正确回填
