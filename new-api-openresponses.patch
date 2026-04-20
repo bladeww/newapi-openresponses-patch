@@ -1,0 +1,34 @@
+diff --git a/relay/channel/openai/relay_responses.go b/relay/channel/openai/relay_responses.go
+index 2665b8d0..9380f003 100644
+--- a/relay/channel/openai/relay_responses.go
++++ b/relay/channel/openai/relay_responses.go
+@@ -88,6 +88,29 @@ func OaiResponsesStreamHandler(c *gin.Context, info *relaycommon.RelayInfo, resp
+ 			sr.Error(err)
+ 			return
+ 		}
++		if streamResponse.Type == "response.completed" && streamResponse.Response != nil && len(streamResponse.Response.Output) == 0 {
++			completedText := responseTextBuilder.String()
++			if completedText != "" {
++				streamResponse.Response.Output = []dto.ResponsesOutput{{
++					Type:   "message",
++					ID:     fmt.Sprintf("msg_%s", streamResponse.Response.ID),
++					Status: "completed",
++					Role:   "assistant",
++					Content: []dto.ResponsesOutputContent{{
++						Type:        "output_text",
++						Text:        completedText,
++						Annotations: []interface{}{},
++					}},
++				}}
++				dataBytes, err := common.Marshal(streamResponse)
++				if err == nil {
++					data = string(dataBytes)
++				} else {
++					logger.LogError(c, "failed to remarshal patched response.completed: "+err.Error())
++				}
++			}
++		}
++
+ 		sendResponsesStreamData(c, streamResponse, data)
+ 		switch streamResponse.Type {
+ 		case "response.completed":
