@@ -1,0 +1,17 @@
+Upstream repository: https://github.com/QuantumNous/new-api
+Upstream commit: f995a868e4551e3180c7d836561a5a257dae93dc
+
+Applied patch:
+- /relay/channel/openai/relay_responses.go
+
+Patch behavior:
+- when `response.completed` arrives with empty `response.output`
+- backfill `response.output` from the accumulated `response.output_text.delta`
+
+Validation summary:
+- verified locally on 2026-04-20
+- endpoint: POST /v1/responses
+- stream mode: true
+- final event observed: response.completed
+- final response.output length: 1
+- final response.output contained a completed assistant message instead of []

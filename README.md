@@ -32,6 +32,7 @@
 ## 文件
 
 - `new-api-openresponses.patch`：补丁文件
+- `release/windows-x64/`：可直接运行的 Windows x64 发布包
 
 ## 本地编译步骤
 
