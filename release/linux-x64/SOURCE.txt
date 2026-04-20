@@ -1,0 +1,16 @@
+Upstream repository: https://github.com/QuantumNous/new-api
+Upstream commit: f995a868e4551e3180c7d836561a5a257dae93dc
+
+Applied patch:
+- /relay/channel/openai/relay_responses.go
+
+Patch behavior:
+- when `response.completed` arrives with empty `response.output`
+- backfill `response.output` from the accumulated `response.output_text.delta`
+
+Validation summary:
+- verified locally on 2026-04-20 in WSL2 Ubuntu
+- native Linux binary built successfully
+- native Linux binary started successfully
+- HTTP check passed on http://127.0.0.1:3000/
+- /v1/responses patch behavior was already validated on the same source build
